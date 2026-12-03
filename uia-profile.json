@@ -1,0 +1,127 @@
+{
+  "selectors": {
+    "window": {
+      "name": "WhatsApp(?: .*)?"
+    },
+    "chat_title": {
+      "automation_id": "ChatTitle"
+    },
+    "webview": {
+      "automation_id": "WebView",
+      "class_name": "Microsoft\\.UI\\.Xaml\\.Controls\\.WebView2"
+    },
+    "webview_chat_title": {
+      "control_type": "Button",
+      "name": "Інформація про групу\\s+\\S.*"
+    },
+    "chat_info": {
+      "automation_id": "ChatInfo"
+    },
+    "media_tab": {
+      "automation_id": "MediaTab"
+    },
+    "panel": {
+      "automation_id": "MediaList"
+    },
+    "webview_media_panel": {
+      "control_type": "Group",
+      "class_name": "(?:\\S+\\s+)*x1a02dak(?:\\s+\\S+)*"
+    },
+    "webview_media_row": {
+      "control_type": "Group",
+      "class_name": "(?:\\S+\\s+)*xa1il55(?:\\s+\\S+)*"
+    },
+    "webview_video_duration": {
+      "control_type": "Text",
+      "name": "(?:\\d{1,2}:)?\\d{1,2}:\\d{2}"
+    },
+    "viewer_go_to_message": {
+      "control_type": "Button",
+      "name": "Перейти до повідомлення"
+    },
+    "chat_video_message": {
+      "control_type": "DataItem"
+    },
+    "chat_history_panel": {
+      "control_type": "Group",
+      "class_name": "(?:\\S+\\s+)*x3psx0u\\s+x12xbjc7(?:\\s+\\S+)*"
+    },
+    "chat_message_content": {
+      "control_type": "Group",
+      "class_name": "(?:\\S+\\s+)*copyable-text(?:\\s+\\S+)*"
+    },
+    "chat_video_marker": {
+      "control_type": "Button",
+      "name": "Режим «картинка в картинці»(?:\\s+.*)?"
+    },
+    "chat_video_open": {
+      "control_type": "Button",
+      "class_name": "x1n2onr6 x78zum5 x6s0dn4 xl56j7k(?:\\s+.*)?",
+      "name": "Режим «картинка в картинці»(?:\\s+.*)?"
+    },
+    "viewer_save": {
+      "control_type": "Button",
+      "name": "Зберегти як(?:…|\\.\\.\\.)?"
+    },
+    "viewer_close": {
+      "control_type": "Button",
+      "name": "Закрити"
+    },
+    "viewer_caption_container": {
+      "control_type": "Group",
+      "class_name": "(?:\\S+\\s+)*xisnujt(?:\\s+\\S+)*"
+    },
+    "viewer_caption_text": {
+      "control_type": "Text"
+    },
+    "message": {
+      "automation_id": "message-.+"
+    },
+    "video": {
+      "automation_id": "VideoAttachment"
+    },
+    "caption": {
+      "automation_id": "Caption"
+    },
+    "sent_at": {
+      "automation_id": "MessageDateTime"
+    },
+    "sender": {
+      "automation_id": "Sender"
+    },
+    "download": {
+      "control_type": "Button",
+      "name": "Download(?: video)?|Save as|Завантажити(?: відео)?|Зберегти як"
+    },
+    "save_dialog": {
+      "class_name": "#32770",
+      "name": "Save As|Зберегти як|Сохранить как"
+    },
+    "filename": {
+      "control_type": "Edit",
+      "automation_id": "1001"
+    },
+    "confirm_save": {
+      "control_type": "Button",
+      "automation_id": "1"
+    },
+    "cancel_save": {
+      "control_type": "Button",
+      "automation_id": "2"
+    }
+  },
+  "webview_chat_title_prefix": "^Інформація про групу\\s+",
+  "group_media_label": "Медіафайли, посилання та документи",
+  "id_property": "automation_id",
+  "message_id_pattern": "message-(.+)",
+  "date_formats": [
+    "%Y-%m-%d %H:%M:%S",
+    "%Y-%m-%d %H:%M",
+    "%d.%m.%Y %H:%M",
+    "%d.%m.%Y"
+  ],
+  "timeout": 30,
+  "file_write_timeout": 60,
+  "navigation_timeout": 6,
+  "max_pages": 2000
+}

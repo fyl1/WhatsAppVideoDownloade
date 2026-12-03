@@ -1,0 +1,8 @@
+.venv/
+.verify-deps/
+__pycache__/
+*.py[cod]
+*.spec
+build/
+dist/
+
