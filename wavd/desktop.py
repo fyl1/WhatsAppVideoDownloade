@@ -729,9 +729,9 @@ class Desktop:
                 return
         raise RuntimeError("Досягнуто ліміт ділянок історії під час підрахунку.")
 
-    def text_post_rows(self, panel):
-        for _, body in self.visible_text_posts(panel):
-            yield body
+  def text_post_rows(self, panel):
+    for row, body in self.visible_text_posts(panel):
+        yield row, body
 
     def visible_text_posts(self, panel, *, diagnostics=None, neutral_fallback=False):
         for row in self.controls(panel, "chat_video_message"):
@@ -862,9 +862,9 @@ class Desktop:
                 raise RuntimeError("Панель історії не надає видимих рядків для перевірки прокрутки.")
             if visit_text:
                 visible_text = 0
-                for body in self.text_post_rows(panel):
-                    visible_text += 1
-                    visit_text(body)
+             for row, body in self.text_post_rows(panel):
+    visible_text += 1
+    visit_text(row, body)
                 LOG.info("Історія чату, ділянка %d. Розпізнано текстових повідомлень без відео: %d",
                          page, visible_text)
             visible = list(self.chat_video_rows(panel)) if visit is not None else []

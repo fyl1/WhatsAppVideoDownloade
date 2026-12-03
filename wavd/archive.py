@@ -333,31 +333,54 @@ class Archive:
         """, (chat,)).fetchone()
         return row[0] if row else None
 
-    def save_text_post(self, chat, body, *, description=None, previous_description=None):
-        original = body.encode("utf-8")
-        contents = description.encode("utf-8") if description is not None else original
-        previous = previous_description.encode("utf-8") if previous_description is not None else None
-        identity = hashlib.sha256(original).hexdigest()
-        message = Message(chat, "text:" + identity, None, "", body, "read")
-        self.begin(message)
-        with self.transaction():
-            row = self.db.execute("SELECT folder, state FROM videos WHERE key=?", (message.key,)).fetchone()
-            relative = row["folder"] or str(self._next_folder(message_month(None), body))
-            folder = self.root / relative
-            folder.mkdir(parents=True, exist_ok=True)
-            if not row["folder"]:
-                self.db.execute("UPDATE videos SET folder=? WHERE key=?", (relative, message.key))
+   def save_text_post(self, chat, body, *, message_date=None, description=None, previous_description=None):
+    original = body.encode("utf-8")
+    contents = description.encode("utf-8") if description is not None else original
+    previous = previous_description.encode("utf-8") if previous_description is not None else None
+    identity = hashlib.sha256(original).hexdigest()
+    message = Message(chat, "text:" + identity, message_date, "", body, "read")
+    self.begin(message)
+    with self.transaction():
+        row = self.db.execute("SELECT folder, state FROM videos WHERE key=?", (message.key,)).fetchone()
+        # Тепер папка формується за датою повідомлення (або "Дата не визначена")
+        relative = row["folder"] or str(self._next_folder(message_month(message_date), body))
+        folder = self.root / relative
+        folder.mkdir(parents=True, exist_ok=True)
+        if not row["folder"]:
+            self.db.execute("UPDATE videos SET folder=? WHERE key=?", (relative, message.key))
+        
         path = folder / "description.txt"
+        meta_path = folder / "metadata.json"
+        
         with self.transaction():
             state = self.db.execute("SELECT state FROM videos WHERE key=?", (message.key,)).fetchone()[0]
-            already_saved = state == "text_saved" and path.is_file()
+            already_saved = state == "text_saved" and path.is_file() and meta_path.is_file()
             if already_saved and (description is None or path.read_bytes() not in (original, previous)):
                 return path, False
+            
+            # 1. Зберігаємо description.txt
             temporary = folder / "description.txt.tmp"
             temporary.write_bytes(contents)
             temporary.replace(path)
+            
+            # 2. Зберігаємо metadata.json (за тим самим принципом, що й для відео)
+            metadata = {
+                "schema_version": 1,
+                "source": "WhatsApp Desktop",
+                "chat": chat,
+                "message_id": "text:" + identity,
+                "message_date": message_date,
+                "keyword": "виліт",
+                "text": body,
+                "archive_key": message.key,
+                "type": "text_post"
+            }
+            meta_temp = folder / "metadata.json.tmp"
+            meta_temp.write_text(json.dumps(metadata, ensure_ascii=False, indent=2), encoding="utf-8")
+            meta_temp.replace(meta_path)
+            
             self.db.execute("UPDATE videos SET state='text_saved' WHERE key=?", (message.key,))
-        return path, not already_saved
+            return path, not already_saved
 
     def save_boundary(self, scope, key):
         with self.transaction():

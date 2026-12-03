@@ -220,7 +220,7 @@ def write_text_sample(root, body, message_date, matches, *, pasted, chat_name=No
     if pasted and chat_name:
         entry = f"{entry}: {chat_name}"
     with Archive(root) as archive:
-        path, created = archive.save_text_post(entry, body, description=description, previous_description=previous)
+path, created = archive.save_text_post(entry, body, message_date=message_date, description=description, previous_description=previous)
         try:
             saved = json.loads(path.read_text(encoding="utf-8"))
         except ValueError:
@@ -477,30 +477,33 @@ def run(root, profile, chat_title, chat_key, period, control, desktop_factory=De
                     completed += 1
                     notify()
 
-            def visit_text(body):
-                nonlocal text_saved, media_found, text_matches, text_duplicates, text_late, last_text_description
-                if body in text_seen:
-                    return
-                text_seen.add(body)
-                end = post_keyword_end(body, prefix_pattern)
-                if end is None:
-                    return
-                if end > POST_KEYWORD_LIMIT:
-                    text_late += 1
-                    return
-                text_matches += 1
-                if not media_found and stage:
-                    stage("media", "ok")
-                    stage(destination_step, "active")
-                media_found = True
-                path, created = archive.save_text_post(chat_key, body)
-                if created:
-                    last_text_description = path
-                    text_saved += 1
-                    LOG.info("Текстове повідомлення збережено в архіві")
-                else:
-                    text_duplicates += 1
-
+           def visit_text(row, body):
+    nonlocal text_saved, media_found, text_matches, text_duplicates, text_late, last_text_description
+    if body in text_seen:
+        return
+    text_seen.add(body)
+    end = post_keyword_end(body, prefix_pattern)
+    if end is None:
+        return
+    if end > POST_KEYWORD_LIMIT:
+        text_late += 1
+        return
+    text_matches += 1
+    if not media_found and stage:
+        stage("media", "ok")
+        stage(destination_step, "active")
+        media_found = True
+    
+    # Витягуємо дату повідомлення, як це робиться для відео
+    message_date = desktop.chat_message_date(panel, row)
+    
+    path, created = archive.save_text_post(chat_key, body, message_date=message_date)
+    if created:
+        last_text_description = path
+        text_saved += 1
+        LOG.info("Текстове повідомлення збережено в архіві")
+    else:
+        text_duplicates += 1
             def visit(message, row):
                 nonlocal completed, newest, media_found
                 if not media_found:
